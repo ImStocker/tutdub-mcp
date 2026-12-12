@@ -322,4 +322,29 @@ describe('uploadVideo (integration)', () => {
     });
     expect(mock.state.started).toBeNull();
   });
+
+  test('passes upload options through to the start request', async () => {
+    await uploadVideo({
+      server: mock.url,
+      token: 'td_cli_test',
+      path: makeWavFile(dir, 1),
+      languages: ['es'],
+      options: { multiVoiceMode: false, clean: false },
+    });
+
+    const explicit = mock.state.started as { options: Record<string, unknown> };
+    expect(explicit.options.multiVoiceMode).toBe(false);
+    expect(explicit.options.clean).toBe(false);
+
+    // Omitted means "leave it to the server", whose default is multi-voice.
+    await uploadVideo({
+      server: mock.url,
+      token: 'td_cli_test',
+      path: makeWavFile(dir, 1),
+      languages: ['es'],
+    });
+
+    const omitted = mock.state.started as { options: Record<string, unknown> };
+    expect(omitted.options.multiVoiceMode).toBeUndefined();
+  });
 });

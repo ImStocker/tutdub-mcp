@@ -176,7 +176,8 @@ too.
 | `delete_media` | Delete an upload and its files |
 
 Upload options mirror the web app: `clean`, `clone`, `removeNoise`,
-`adaptVideo`, `adaptAudioTimeline` (default on), `emailNotify`,
+`adaptVideo`, `adaptAudioTimeline` (default on), `multiVoiceMode`
+(default on — `false` = one voice for the whole upload), `emailNotify`,
 `scenario`.
 
 Video uploads also carry a poster thumbnail, gathered automatically by

@@ -51,6 +51,17 @@ try {
     if (!t.inputSchema) throw new Error(`tool ${t.name} has no input schema`);
   }
 
+  // The upload tool must expose the multi-voice option to agents.
+  const uploadSchema = tools.find((t) => t.name === 'upload_media')
+    ?.inputSchema as unknown as
+    | { properties?: { options?: { properties?: Record<string, unknown> } } }
+    | undefined;
+  if (!uploadSchema?.properties?.options?.properties?.multiVoiceMode) {
+    throw new Error(
+      'upload_media is missing options.multiVoiceMode in its input schema',
+    );
+  }
+
   // Fresh config -> whoami works without a token (returns loggedIn: false).
   const result = await client.callTool({ name: 'whoami', arguments: {} });
   const text = (result.content as Array<{ type: string; text?: string }>)[0]?.text ?? '';

@@ -48,6 +48,14 @@ const OPTIONS = z
       .optional()
       .describe('Adapt audio timeline to the dub (default checked, i.e. on)'),
     emailNotify: z.boolean().optional().describe('Email when processing finishes'),
+    multiVoiceMode: z
+      .boolean()
+      .optional()
+      .describe(
+        'Multi-voice mode (default true): every detected speaker keeps their own voice. ' +
+          'false = one voice for the whole upload; with several speakers the voice of ' +
+          'the one who speaks the most text is chosen. Upload-time only.',
+      ),
     scenario: z
       .string()
       .max(10000)

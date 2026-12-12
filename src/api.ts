@@ -144,6 +144,14 @@ export interface UploadOptions {
   emailNotify?: boolean;
   scenario?: string;
   /**
+   * "Multi-voice mode" (default true): clone a voice for every detected
+   * speaker, so dialogues stay natural; `false` voices the whole upload
+   * with a single voice — the dominant speaker when there are several.
+   * Mirrors the web-app checkbox (on by default); sent to the worker as
+   * `speakerMode` (`multi` / `single`). Upload-time only.
+   */
+  multiVoiceMode?: boolean;
+  /**
    * Subtitle-only jobs: the worker stops after transcription/refinement and
    * produces .srt files only (no dubbed media). With `languages: []` the
    * subtitles come out in the (possibly auto-detected) source language as
