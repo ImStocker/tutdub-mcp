@@ -1,5 +1,9 @@
 # TutDub MCP Server and CLI
 
+![GitHub License](https://img.shields.io/github/license/ImStocker/tutdub-mcp)
+[![GitHub Release](https://img.shields.io/github/v/release/ImStocker/tutdub-mcp)](https://github.com/ImStocker/tutdub-mcp/releases)
+![NPM Version](https://img.shields.io/npm/v/tutdub-mcp)
+
 A small command-line utility and **MCP server** for [TutDub](https://tutdub.com) —
 upload a video, dub it into other languages, and download the results —
 keeping the original voice.
