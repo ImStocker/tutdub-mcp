@@ -8,6 +8,10 @@
  *   - TUTDUB_THUMBNAIL=false       -> never gathered (the persistent CLI setting)
  *   - --thumbnail <img>            -> explicit image wins verbatim
  *
+ * Also covers the `upload` processing option flags (--scenario,
+ * --single-voice, --no-clean, --no-adapt-audio-timeline, ...) and that
+ * omitting them leaves the server/web defaults untouched.
+ *
  * Platform capture itself is unit-tested in thumbnail.test.ts; here the OS
  * step may or may not produce anything (CI is Linux), so assertions only
  * rely on what is guaranteed portably.
@@ -211,5 +215,53 @@ describe('CLI poster gathering (end-to-end)', () => {
     expect(startedPayload().thumbnail).toBe(
       `data:image/jpeg;base64,${TINY_JPEG.toString('base64')}`,
     );
+  }, 40_000);
+
+  test('processing flags are mapped to upload options', async () => {
+    const res = await runCli([
+      'upload',
+      videoPath,
+      '--lang',
+      'es',
+      '--json',
+      '--no-thumbnail',
+      '--single-voice',
+      '--no-clean',
+      '--no-remove-noise',
+      '--adapt-video',
+      '--no-adapt-audio-timeline',
+      '--scenario',
+      'Keep product names in English',
+    ]);
+    expect(res.code).toBe(0);
+
+    const options = startedPayload().options as Record<string, unknown>;
+    expect(options).toMatchObject({
+      multiVoiceMode: false,
+      clean: false,
+      removeNoise: false,
+      adaptVideo: true,
+      scenario: 'Keep product names in English',
+      // UI "off" (natural pace checkbox unticked) inverts to the worker flag.
+      adaptTimingAudio: true,
+    });
+    // The UI-semantics key never reaches the server...
+    expect(options.adaptAudioTimeline).toBeUndefined();
+    // ...and untouched options stay unset so the server defaults apply.
+    expect(options.clone).toBeUndefined();
+    expect(options.emailNotify).toBeUndefined();
+  }, 40_000);
+
+  test('no processing flags: options are sent empty so server defaults apply', async () => {
+    const res = await runCli([
+      'upload',
+      videoPath,
+      '--lang',
+      'es',
+      '--json',
+      '--no-thumbnail',
+    ]);
+    expect(res.code).toBe(0);
+    expect(startedPayload().options).toEqual({});
   }, 40_000);
 });

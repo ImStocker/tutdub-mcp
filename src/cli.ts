@@ -35,6 +35,7 @@ import {
   toolStartDub,
   toolTranscribe,
   toolUpload,
+  type UploadArgs,
 } from './tools';
 
 interface ParsedArgs {
@@ -99,6 +100,46 @@ function posterCaptureFlag(flags: ParsedArgs['flags']): boolean | undefined {
   return undefined;
 }
 
+/** `--flag` / `--no-flag` / `--flag=false`; undefined when neither is given. */
+function boolFlag(flags: ParsedArgs['flags'], name: string): boolean | undefined {
+  if (flags[`no-${name}`] !== undefined) return false;
+  const v = flags[name];
+  if (v === undefined) return undefined;
+  return typeof v === 'string' ? v !== 'false' && v !== '0' : v;
+}
+
+/**
+ * Maps the `upload` processing flags to the server's upload options.
+ * Returns undefined when no option flag was given, so the server/web
+ * defaults apply untouched.
+ */
+function uploadOptionsFromFlags(
+  flags: ParsedArgs['flags'],
+): NonNullable<UploadArgs['options']> | undefined {
+  const opts: NonNullable<UploadArgs['options']> = {};
+  const put = <K extends keyof NonNullable<UploadArgs['options']>>(
+    key: K,
+    value: NonNullable<UploadArgs['options']>[K] | undefined,
+  ) => {
+    if (value !== undefined) opts[key] = value;
+  };
+  put('clean', boolFlag(flags, 'clean'));
+  put('clone', boolFlag(flags, 'clone'));
+  put('removeNoise', boolFlag(flags, 'remove-noise'));
+  put('emailNotify', boolFlag(flags, 'email'));
+  put('adaptVideo', boolFlag(flags, 'adapt-video'));
+  // UI semantics (like the MCP tool): on = natural pace, off = stretched
+  // to the source timeline; toolUpload inverts it for the worker.
+  put('adaptAudioTimeline', boolFlag(flags, 'adapt-audio-timeline'));
+  // `--single-voice` is the readable spelling of `--no-multi-voice`.
+  put(
+    'multiVoiceMode',
+    flags['single-voice'] !== undefined ? false : boolFlag(flags, 'multi-voice'),
+  );
+  put('scenario', str(flags, 'scenario'));
+  return Object.keys(opts).length > 0 ? opts : undefined;
+}
+
 function printJson(value: unknown): void {
   console.log(JSON.stringify(value, null, 2));
 }
@@ -157,12 +198,23 @@ Usage:
 
   tutdub-mcp upload <file> --lang es,fr [--title T] [--source-lang auto]
                            [--duration SECONDS] [--thumbnail IMG | --no-thumbnail]
+                           [--scenario TEXT] [--single-voice] [--no-clean]
+                           [--no-clone] [--no-remove-noise] [--no-email]
+                           [--adapt-video] [--no-adapt-audio-timeline]
                            [--watch] [--json]
       Upload a file and start dubbing. Prints the video id. Captures a
       poster thumbnail from the OS by default (Windows shell, macOS
       QuickLook, Linux ffmpegthumbnailer when installed, falling back to
       cover art embedded in the file); pass --no-thumbnail to skip it or
       --thumbnail IMG to use your own image (jpg/png, <=512 KB).
+      Processing options default to the web app's: --no-clean, --no-clone,
+      --no-remove-noise and --no-email switch the defaults off;
+      --single-voice dubs everything with one voice instead of cloning
+      every speaker; --adapt-audio-timeline is on by default (phrases keep
+      their natural pace) - pass --no-adapt-audio-timeline to stretch them
+      to the source timeline and background music; --adapt-video adapts
+      the video timeline (Pro/Business); --scenario "..." guides the
+      translation (Pro/Business).
 
   tutdub-mcp dub <videoId> --lang es,fr
       Add target languages to an uploaded video.
@@ -257,6 +309,7 @@ async function main(): Promise<void> {
         duration,
         thumbnailPath: typeof flags['thumbnail'] === 'string' ? flags['thumbnail'] : undefined,
         captureThumbnail: posterCaptureFlag(flags),
+        options: uploadOptionsFromFlags(flags),
       });
       if (flags['json'] === true) printJson(video);
       else {

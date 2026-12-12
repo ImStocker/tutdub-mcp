@@ -138,6 +138,17 @@ Common flags: `--json` (machine-readable output), `--server` / `--frontend`
 `--no-thumbnail` (poster capture for `upload`/`transcribe`, see
 [Poster thumbnails](#poster-thumbnails)).
 
+`upload` also exposes the processing options as flags (defaults match the
+web app; anything not passed is left to the server):
+
+| Flag | Effect |
+| --- | --- |
+| `--scenario "TEXT"` | Guide the translation (Pro/Business) |
+| `--single-voice` (`--multi-voice` to re-enable) | One voice for the whole upload instead of cloning every speaker (default: multi-voice) |
+| `--no-clean` / `--no-clone` / `--no-remove-noise` / `--no-email` | Switch off filler removal / voice cloning / noise reduction / completion email |
+| `--adapt-video` | Adapt the video timeline (Pro/Business) |
+| `--no-adapt-audio-timeline` | Stretch phrases to the source timeline and background music (default: natural pace) |
+
 > **Note on audio-only dubbing:** pass an audio file (`.mp3`, `.wav`, …)
 > and it is processed as audio. Media id for audio called `videoId` on TutDub server
 
